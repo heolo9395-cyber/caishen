@@ -1,924 +1,398 @@
 <!DOCTYPE html>
-<html lang="vi">
+<html lang="zh-CN">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-    <title>Caishen Wins - 赢财神</title>
-    <style>
-        :root {
-            --gold: #ffd700;
-            --gold-bright: #fff37a;
-            --gold-dark: #b8860b;
-            --jade: #00ffcc;
-            --jade-dark: #004d3d;
-            --crimson: #990000;
-            --bg-dark: #0b0505;
-        }
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>尼罗之光 · 簇群老虎机</title>
+<style>
+  :root {
+    --gold-1: #fff3c4; --gold-2: #f0c35a; --gold-3: #b07a1c;
+    --teal: #4fe3d0; --ink: #0c0a1a;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; min-height: 100vh; color: #f7e9c0;
+    font-family: "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
+    background:
+      radial-gradient(ellipse 80% 40% at 50% 100%, rgba(240,195,90,.18), transparent 70%),
+      radial-gradient(ellipse 60% 30% at 20% 0%, rgba(79,227,208,.10), transparent 70%),
+      linear-gradient(180deg, #1a1433 0%, #2a1f3f 45%, #3a2a2a 100%);
+    display: flex; flex-direction: column; align-items: center;
+    overflow-x: hidden;
+  }
+  /* 沙丘纹理 */
+  body::before {
+    content: ""; position: fixed; inset: 0; pointer-events: none; z-index: 0;
+    background:
+      repeating-linear-gradient(115deg, transparent 0 38px, rgba(240,195,90,.035) 38px 40px),
+      radial-gradient(circle at 50% 120%, rgba(240,195,90,.12), transparent 60%);
+  }
+  .wrap { position: relative; z-index: 1; display: flex; flex-direction: column; align-items: center; padding: 18px 12px 40px; }
 
-        * {
-            box-sizing: border-box;
-            user-select: none;
-            -webkit-user-select: none;
-            margin: 0;
-            padding: 0;
-        }
+  /* 标题 */
+  .title {
+    display: flex; align-items: center; gap: 14px; margin-bottom: 14px;
+  }
+  .title h1 {
+    margin: 0; font-size: 34px; letter-spacing: 6px; font-weight: 900;
+    background: linear-gradient(180deg, var(--gold-1), var(--gold-2) 55%, var(--gold-3));
+    -webkit-background-clip: text; background-clip: text; color: transparent;
+    filter: drop-shadow(0 2px 0 #4a2a06) drop-shadow(0 0 14px rgba(240,195,90,.45));
+  }
+  .title svg { width: 54px; height: 54px; }
 
-        body {
-            background-color: var(--bg-dark);
-            background-image: radial-gradient(circle at center, #240c0c 0%, #090202 100%);
-            color: #fff;
-            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-            overflow: hidden;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            height: 100vh;
-            width: 100vw;
-        }
+  /* 数据面板 */
+  .panel {
+    display: flex; gap: 10px; margin-bottom: 14px;
+  }
+  .stat {
+    min-width: 120px; padding: 8px 14px; text-align: center;
+    background: linear-gradient(180deg, rgba(255,255,255,.07), rgba(0,0,0,.3));
+    border: 1px solid rgba(240,195,90,.45); border-radius: 12px;
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.08);
+  }
+  .stat small { display: block; font-size: 12px; opacity: .7; letter-spacing: 1px; }
+  .stat b { display: block; font-size: 20px; color: var(--gold-2); margin-top: 2px; font-variant-numeric: tabular-nums; }
 
-        /* 游戏框架 */
-        .game-wrapper {
-            position: relative;
-            width: 100%;
-            height: 100%;
-            max-width: 500px;
-            max-height: 920px;
-            aspect-ratio: 9/16;
-            background: linear-gradient(180deg, #150909 0%, #260c0c 40%, #0d0404 100%);
-            border: 4px solid #4a2800;
-            box-shadow: 0 0 30px rgba(0,0,0,0.8), inset 0 0 15px rgba(255,215,0,0.2);
-            display: flex;
-            flex-direction: column;
-            overflow: hidden;
-        }
+  /* 棋盘 */
+  #board {
+    display: grid; grid-template-columns: repeat(5, 72px); gap: 8px;
+    padding: 16px;
+    background:
+      linear-gradient(160deg, rgba(79,227,208,.06), transparent 40%),
+      linear-gradient(180deg, #17122e, #0d0a1c);
+    border-radius: 20px;
+    border: 3px solid transparent;
+    background-clip: padding-box;
+    position: relative;
+    box-shadow:
+      0 0 0 3px #7a5415,
+      0 0 0 6px #f0c35a,
+      0 0 0 8px #4a2a06,
+      0 18px 50px rgba(0,0,0,.6),
+      inset 0 0 40px rgba(0,0,0,.6);
+  }
+  .cell {
+    width: 72px; height: 72px; border-radius: 14px;
+    display: flex; align-items: center; justify-content: center;
+    background: linear-gradient(160deg, rgba(255,255,255,.07), rgba(255,255,255,.01)), #1d1740;
+    border: 1px solid rgba(240,195,90,.12);
+    box-shadow: inset 0 2px 6px rgba(0,0,0,.5);
+    transition: transform .28s cubic-bezier(.3,1.4,.6,1), opacity .25s, box-shadow .25s, background .25s;
+  }
+  .cell svg { width: 56px; height: 56px; filter: drop-shadow(0 3px 4px rgba(0,0,0,.5)); }
+  .cell.win {
+    border-color: var(--teal);
+    box-shadow: 0 0 0 2px rgba(79,227,208,.5), 0 0 22px rgba(79,227,208,.6), inset 0 0 18px rgba(79,227,208,.25);
+    animation: pulse .6s ease-in-out infinite alternate;
+  }
+  @keyframes pulse { from { transform: scale(1); } to { transform: scale(1.06); } }
+  .cell.gone { opacity: 0; transform: scale(.3) rotate(-15deg); }
+  .cell.mult {
+    background: radial-gradient(circle at 35% 30%, var(--gold-1), var(--gold-2) 45%, var(--gold-3));
+    border-color: #fff3c4;
+    box-shadow: 0 0 18px rgba(240,195,90,.7), inset 0 -3px 6px rgba(0,0,0,.25);
+    color: #3a2000; font-weight: 900; font-size: 22px; font-family: Georgia, serif;
+  }
 
-        /* 状态顶栏 */
-        .status-bar {
-            height: 36px;
-            background: rgba(0,0,0,0.6);
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            padding: 0 15px;
-            font-size: 13px;
-            color: #ffcc00;
-            font-weight: bold;
-            border-bottom: 1px solid #4a2800;
-            z-index: 20;
-        }
-        .status-bar span { display: flex; align-items: center; gap: 4px; }
+  #msg {
+    min-height: 30px; margin: 16px 0 10px; font-size: 18px;
+    color: var(--teal); text-shadow: 0 0 10px rgba(79,227,208,.5);
+  }
 
-        /* 3D 琉璃瓦屋顶容器 */
-        .roof-container {
-            position: relative;
-            width: 100%;
-            height: 85px;
-            z-index: 10;
-            pointer-events: none;
-            margin-top: -2px;
-            display: flex;
-            justify-content: center;
-            align-items: flex-end;
-        }
-        .roof-3d-img {
-            width: 100%;
-            height: 100%;
-            object-fit: contain;
-            display: block;
-        }
-        /* CSS 3D 琉璃瓦兜底样式 */
-        .roof-fallback {
-            position: absolute;
-            top: 0; left: 0; width: 100%; height: 100%;
-            background: linear-gradient(180deg, #184d34 0%, #0c3321 60%, #4a2200 100%);
-            border-top: 3px solid #ffd700;
-            border-bottom: 3px solid #ffcc00;
-            box-shadow: 0 4px 10px rgba(0,0,0,0.5);
-            display: flex;
-            flex-direction: column;
-            justify-content: center;
-            align-items: center;
-        }
-        .roof-fallback .eaves {
-            width: 96%;
-            height: 24px;
-            background: linear-gradient(90deg, #ffcc00 0%, #1e6b45 15%, #2a8a58 50%, #1e6b45 85%, #ffcc00 100%);
-            border-radius: 12px 12px 0 0;
-            box-shadow: inset 0 2px 5px rgba(255,255,255,0.3);
-        }
-
-        /* 10800 WAYS 徽章 */
-        .ways-banner {
-            position: absolute;
-            bottom: -8px;
-            left: 50%;
-            transform: translateX(-50%);
-            background: linear-gradient(180deg, #0d4029 0%, #002214 100%);
-            border: 2px solid #ffd700;
-            border-radius: 14px;
-            padding: 3px 14px;
-            box-shadow: 0 4px 8px rgba(0,0,0,0.6), 0 0 10px rgba(255,215,0,0.4);
-            z-index: 12;
-            font-size: 13px;
-            font-weight: 900;
-            color: #ffd700;
-            text-shadow: 0 1px 3px #000;
-            letter-spacing: 1px;
-            white-space: nowrap;
-        }
-        .ways-banner span { color: #00ffcc; }
-
-        /* 游戏主体卷轴区 */
-        .reel-area {
-            flex: 1;
-            position: relative;
-            margin: 12px 10px 4px 10px;
-            background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='40' viewBox='0 0 40 40'%3E%3Cpath d='M0 0h40v40H0z' fill='%23190808'/%3E%3Cpath d='M20 0l20 20-20 20L0 20z' fill='%23260c0c' fill-opacity='.4'/%3E%3C/svg%3E");
-            border: 3px solid #ffd700;
-            border-radius: 8px;
-            box-shadow: inset 0 0 25px rgba(0,0,0,0.9);
-            display: flex;
-            flex-direction: column;
-            overflow: hidden;
-        }
-
-        /* 顶部 4 格额外横轴容器（Carousel 轮播） */
-        .top-extra-row {
-            height: 60px;
-            margin: 6px 40px 2px 40px; /* 对应第2-5列 */
-            background: rgba(12, 4, 4, 0.75);
-            border: 2px solid #b8860b;
-            border-radius: 4px;
-            display: grid;
-            grid-template-columns: repeat(4, 1fr);
-            gap: 2px;
-            position: relative;
-            overflow: hidden;
-            box-shadow: inset 0 0 10px rgba(0,0,0,0.8);
-        }
-        .top-cell {
-            position: relative;
-            height: 100%;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            background: linear-gradient(180deg, #241111 0%, #170808 100%);
-            border-right: 1px solid rgba(255,215,0,0.15);
-            overflow: hidden;
-        }
-        .top-cell-inner {
-            position: absolute;
-            width: 100%;
-            height: 100%;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            justify-content: center;
-        }
-
-        /* 主网格 6x5 */
-        .main-grid {
-            flex: 1;
-            display: grid;
-            grid-template-columns: repeat(6, 1fr);
-            gap: 2px;
-            padding: 3px;
-            position: relative;
-        }
-        .reel-column {
-            position: relative;
-            height: 100%;
-            background: rgba(15, 5, 5, 0.5);
-            border-right: 1px solid rgba(255, 215, 0, 0.12);
-            overflow: hidden;
-        }
-        .reel-column:last-child { border-right: none; }
-
-        .reel-strip {
-            position: absolute;
-            width: 100%;
-            top: 0;
-            display: flex;
-            flex-direction: column;
-        }
-
-        /* 符号网格单元 */
-        .symbol-cell {
-            position: relative;
-            width: 100%;
-            height: 78px; /* 动态自适应 */
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            padding: 4px;
-            transition: transform 0.1s ease;
-        }
-        .symbol-img {
-            max-width: 94%;
-            max-height: 94%;
-            object-fit: contain;
-            filter: drop-shadow(0 2px 4px rgba(0,0,0,0.5));
-            transform-origin: center;
-        }
-
-        /* 消除与金框特效 */
-        .gold-frame {
-            border: 2px solid #ffd700 !important;
-            box-shadow: inset 0 0 10px rgba(255, 215, 0, 0.6), 0 0 8px #ffd700 !important;
-            border-radius: 4px;
-            background: linear-gradient(135deg, rgba(255,215,0,0.1) 0%, rgba(255,215,0,0.02) 100%);
-        }
-        .winning-pulse {
-            animation: winFlash 0.6s ease-in-out infinite alternate;
-            z-index: 5;
-        }
-        @keyframes winFlash {
-            0% { transform: scale(0.92); filter: brightness(1); box-shadow: 0 0 5px rgba(255,215,0,0.5); }
-            100% { transform: scale(1.08); filter: brightness(1.3); box-shadow: 0 0 15px rgba(255,215,0,0.9); }
-        }
-
-        /* 底部字幕提示 */
-        .banner-msg {
-            height: 30px;
-            background: linear-gradient(90deg, transparent 0%, #4a1500 25%, #7a2200 50%, #4a1500 75%, transparent 100%);
-            border-top: 1px solid #ffd700;
-            border-bottom: 1px solid #ffd700;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            font-size: 12px;
-            color: #fff37a;
-            font-weight: bold;
-            text-shadow: 0 1px 2px #000;
-            margin: 2px 10px;
-        }
-
-        /* 购买功能按键 */
-        .buy-feature-row {
-            margin: 2px 10px;
-            display: flex;
-            justify-content: center;
-        }
-        .btn-buy {
-            background: linear-gradient(180deg, #00b386 0%, #004d38 100%);
-            border: 2px solid #00ffcc;
-            border-radius: 16px;
-            padding: 5px 22px;
-            font-size: 13px;
-            font-weight: 900;
-            color: #fff;
-            text-shadow: 0 1px 2px #000;
-            cursor: pointer;
-            box-shadow: 0 3px 6px rgba(0,0,0,0.4), inset 0 1px 2px rgba(255,255,255,0.4);
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            transition: transform 0.1s;
-        }
-        .btn-buy:active { transform: scale(0.95); }
-        .btn-buy span { font-size: 10px; color: #ccffea; font-weight: normal; margin-top: 1px; }
-
-        /* 控制盘区 */
-        .control-panel {
-            padding: 8px 15px 12px 15px;
-            background: linear-gradient(180deg, #1a0808 0%, #0d0404 100%);
-            border-top: 2px solid #3d1b00;
-            display: flex;
-            flex-direction: column;
-            gap: 8px;
-        }
-
-        /* 余额与投注展示 */
-        .stats-row {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            font-size: 13px;
-            color: #e0b034;
-        }
-        .stat-box {
-            background: rgba(0,0,0,0.5);
-            border: 1px solid #4a2800;
-            border-radius: 6px;
-            padding: 4px 10px;
-            display: flex;
-            align-items: center;
-            gap: 6px;
-            min-width: 110px;
-        }
-        .stat-box.win-highlight {
-            border-color: #ffd700;
-            background: rgba(255,215,0,0.1);
-            color: #fff;
-            font-weight: bold;
-        }
-        .stat-box .val { color: #fff; font-weight: bold; margin-left: auto; }
-
-        /* 主操作按键排 */
-        .action-row {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            padding: 4px 0;
-        }
-        .circle-btn {
-            width: 44px;
-            height: 44px;
-            border-radius: 50%;
-            background: linear-gradient(180deg, #3a1c1c 0%, #170707 100%);
-            border: 2px solid #8c5815;
-            color: #ffd700;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            cursor: pointer;
-            box-shadow: 0 3px 6px rgba(0,0,0,0.5);
-            transition: all 0.1s;
-        }
-        .circle-btn:active { transform: scale(0.92); background: #5c2d2d; }
-        .circle-btn.active { border-color: #00ffcc; color: #00ffcc; box-shadow: 0 0 8px rgba(0,255,204,0.4); }
-
-        /* 旋转大按钮 */
-        .spin-container {
-            position: relative;
-            width: 72px;
-            height: 72px;
-        }
-        .spin-btn {
-            width: 100%;
-            height: 100%;
-            border-radius: 50%;
-            background: radial-gradient(circle, #ffe600 0%, #cc8800 60%, #663d00 100%);
-            border: 4px solid #fff;
-            box-shadow: 0 0 15px rgba(255,215,0,0.6), 0 4px 10px rgba(0,0,0,0.6);
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            cursor: pointer;
-            transition: transform 0.1s;
-            z-index: 2;
-            position: relative;
-        }
-        .spin-btn:active { transform: scale(0.92); }
-        .spin-btn svg {
-            width: 38px;
-            height: 38px;
-            fill: #402000;
-            transition: transform 0.3s;
-        }
-        .spin-btn.spinning svg {
-            animation: spinRotate 0.8s linear infinite;
-        }
-        @keyframes spinRotate {
-            0% { transform: rotate(0deg); }
-            100% { transform: rotate(-360deg); }
-        }
-
-        /* 弹窗与遮罩层 */
-        .modal {
-            position: absolute;
-            top: 0; left: 0; width: 100%; height: 100%;
-            background: rgba(0,0,0,0.85);
-            z-index: 100;
-            display: none;
-            justify-content: center;
-            align-items: center;
-            padding: 20px;
-        }
-        .modal-content {
-            background: linear-gradient(180deg, #2b1111 0%, #140505 100%);
-            border: 2px solid #ffd700;
-            border-radius: 12px;
-            width: 100%;
-            max-width: 360px;
-            padding: 20px;
-            text-align: center;
-            box-shadow: 0 0 25px rgba(255,215,0,0.3);
-        }
-        .modal-title { font-size: 18px; color: #ffd700; font-weight: bold; margin-bottom: 12px; }
-        .modal-body { font-size: 14px; color: #ddd; margin-bottom: 18px; line-height: 1.5; }
-        .modal-btns { display: flex; gap: 10px; justify-content: center; }
-        .btn-modal {
-            padding: 8px 20px;
-            border-radius: 8px;
-            font-weight: bold;
-            cursor: pointer;
-            border: none;
-        }
-        .btn-confirm { background: #ffd700; color: #000; }
-        .btn-cancel { background: #555; color: #fff; }
-
-        /* 金币雨 Canvas */
-        #coin-canvas {
-            position: absolute;
-            top: 0; left: 0; width: 100%; height: 100%;
-            pointer-events: none;
-            z-index: 80;
-            display: none;
-        }
-
-        /* Big Win 浮层 */
-        .win-overlay {
-            position: absolute;
-            top: 0; left: 0; width: 100%; height: 100%;
-            background: rgba(0,0,0,0.75);
-            z-index: 85;
-            display: none;
-            flex-direction: column;
-            justify-content: center;
-            align-items: center;
-            pointer-events: none;
-        }
-        .win-title {
-            font-size: 32px;
-            font-weight: 900;
-            color: #ffd700;
-            text-shadow: 0 0 15px #ff6600, 0 3px 0 #800;
-            animation: bounceIn 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
-        }
-        .win-amount {
-            font-size: 38px;
-            font-weight: 900;
-            color: #fff;
-            text-shadow: 0 0 20px #ffd700, 0 2px 5px #000;
-            margin-top: 10px;
-        }
-        @keyframes bounceIn {
-            0% { transform: scale(0.3); opacity: 0; }
-            70% { transform: scale(1.1); }
-            100% { transform: scale(1); opacity: 1; }
-        }
-
-        /* 图标说明与清单 */
-        .info-panel {
-            position: absolute;
-            top: 45px; right: 15px;
-            background: rgba(0,0,0,0.9);
-            border: 1px solid #ffd700;
-            border-radius: 6px;
-            padding: 6px 10px;
-            font-size: 11px;
-            color: #ffcc00;
-            cursor: pointer;
-            z-index: 30;
-            box-shadow: 0 2px 6px rgba(0,0,0,0.5);
-        }
-    </style>
+  /* 控制区 */
+  #controls { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; justify-content: center; }
+  button {
+    font-family: inherit; cursor: pointer; font-weight: 700; color: #2a1b05;
+    border: 1px solid #fff3c4; border-radius: 12px; padding: 10px 16px; font-size: 15px;
+    background: linear-gradient(180deg, var(--gold-1), var(--gold-2) 50%, var(--gold-3));
+    box-shadow: 0 4px 0 #6b4510, 0 8px 18px rgba(0,0,0,.4);
+    transition: transform .08s, box-shadow .08s, filter .2s;
+  }
+  button:hover:not(:disabled) { filter: brightness(1.08); }
+  button:active:not(:disabled) { transform: translateY(3px); box-shadow: 0 1px 0 #6b4510; }
+  button:disabled { opacity: .45; cursor: not-allowed; }
+  #bet { min-width: 110px; text-align: center; font-size: 17px; font-weight: 700; color: var(--gold-1); }
+  #spin {
+    width: 96px; height: 96px; border-radius: 50%; font-size: 17px;
+    background: radial-gradient(circle at 35% 30%, #fff3c4, #f0c35a 45%, #b07a1c);
+    box-shadow: 0 6px 0 #6b4510, 0 0 30px rgba(240,195,90,.45);
+  }
+  #stats { margin-top: 16px; font-size: 13px; opacity: .75; letter-spacing: .5px; }
+</style>
 </head>
 <body>
+<div class="wrap">
 
-<div class="game-wrapper">
-    <!-- 状态栏 -->
-    <div class="status-bar">
-        <span>🕒 <span id="clock">15:09</span></span>
-        <span>📶 74%</span>
-    </div>
+  <div class="title">
+    <!-- 原创装饰：几何化的太阳圆盘 -->
+    <svg viewBox="0 0 64 64" aria-hidden="true">
+      <defs>
+        <radialGradient id="sunG" cx="40%" cy="35%" r="70%">
+          <stop offset="0" stop-color="#fff3c4"/><stop offset=".5" stop-color="#f0c35a"/><stop offset="1" stop-color="#b07a1c"/>
+        </radialGradient>
+      </defs>
+      <g fill="none" stroke="#f0c35a" stroke-width="2" stroke-linecap="round">
+        <path d="M32 4v8M32 52v8M4 32h8M52 32h8M12 12l6 6M46 46l6 6M52 12l-6 6M18 46l-6 6"/>
+      </g>
+      <circle cx="32" cy="32" r="14" fill="url(#sunG)"/>
+      <path d="M18 36h28" stroke="#0c0a1a" stroke-width="3" opacity=".35"/>
+    </svg>
+    <h1>尼罗之光</h1>
+    <svg viewBox="0 0 64 64" aria-hidden="true" style="transform:scaleX(-1)">
+      <defs>
+        <radialGradient id="sunG2" cx="40%" cy="35%" r="70%">
+          <stop offset="0" stop-color="#fff3c4"/><stop offset=".5" stop-color="#f0c35a"/><stop offset="1" stop-color="#b07a1c"/>
+        </radialGradient>
+      </defs>
+      <g fill="none" stroke="#f0c35a" stroke-width="2" stroke-linecap="round">
+        <path d="M32 4v8M32 52v8M4 32h8M52 32h8M12 12l6 6M46 46l6 6M52 12l-6 6M18 46l-6 6"/>
+      </g>
+      <circle cx="32" cy="32" r="14" fill="url(#sunG2)"/>
+    </svg>
+  </div>
 
-    <!-- 3D 飞檐琉璃瓦屋顶 -->
-    <div class="roof-container">
-        <img src="assets/roof.png" class="roof-3d-img" onerror="this.style.display='none'; document.getElementById('roof-fb').style.display='flex';" alt="Roof">
-        <div id="roof-fb" class="roof-fallback" style="display: none;">
-            <div class="eaves"></div>
-            <div style="font-size: 11px; color: #ffd700; font-weight: bold; margin-top: 2px;">CAISHEN WINS · 赢财神</div>
-        </div>
-        <!-- 10800 WAYS 动态路数 -->
-        <div class="ways-banner"><span id="ways-count">10800</span> ĐƯỜNG</div>
-    </div>
+  <div class="panel">
+    <div class="stat"><small>余额</small><b id="balance"></b></div>
+    <div class="stat"><small>本局赢</small><b id="lastWin">0.00</b></div>
+    <div class="stat"><small>累计 RTP</small><b id="rtp">-</b></div>
+  </div>
 
-    <!-- 图标清单按钮 -->
-    <div class="info-panel" onclick="toggleInfoModal()">ℹ️ Payouts & Assets</div>
+  <div id="board"></div>
+  <div id="msg">按空格或点击旋转</div>
 
-    <!-- 卷轴区 -->
-    <div class="reel-area">
-        <!-- 顶部额外 4 格横轴 (对应第2, 3, 4, 5列) -->
-        <div class="top-extra-row" id="top-row">
-            <div class="top-cell"><div class="top-cell-inner" id="top-0"></div></div>
-            <div class="top-cell"><div class="top-cell-inner" id="top-1"></div></div>
-            <div class="top-cell"><div class="top-cell-inner" id="top-2"></div></div>
-            <div class="top-cell"><div class="top-cell-inner" id="top-3"></div></div>
-        </div>
-
-        <!-- 6x5 主轮盘 -->
-        <div class="main-grid" id="main-grid">
-            <div class="reel-column"><div class="reel-strip" id="col-0"></div></div>
-            <div class="reel-column"><div class="reel-strip" id="col-1"></div></div>
-            <div class="reel-column"><div class="reel-strip" id="col-2"></div></div>
-            <div class="reel-column"><div class="reel-strip" id="col-3"></div></div>
-            <div class="reel-column"><div class="reel-strip" id="col-4"></div></div>
-            <div class="reel-column"><div class="reel-strip" id="col-5"></div></div>
-        </div>
-    </div>
-
-    <!-- 底部跑马灯消息 -->
-    <div class="banner-msg" id="banner-text">CÔNG QUAY MIỄN PHÍ VỚI THỬ VẬN</div>
-
-    <!-- 购买功能按钮 -->
-    <div class="buy-feature-row">
-        <button class="btn-buy" onclick="openBuyModal()">
-            TÍNH NĂNG MUA
-            <span>MUA VÒNG QUAY MIỄN PHÍ (đ30.00)</span>
-        </button>
-    </div>
-
-    <!-- 控制面板 -->
-    <div class="control-panel">
-        <div class="stats-row">
-            <div class="stat-box">
-                <span style="font-size:10px; color:#aaa;">BET</span>
-                <span class="val">đ0.40</span>
-            </div>
-            <div class="stat-box win-highlight">
-                <span style="font-size:10px; color:#ffd700;">WIN</span>
-                <span class="val" id="win-display">đ0.00</span>
-            </div>
-            <div class="stat-box">
-                <span style="font-size:10px; color:#aaa;">BALANCE</span>
-                <span class="val" id="balance-display">đ1,000.00</span>
-            </div>
-        </div>
-
-        <div class="action-row">
-            <button class="circle-btn" id="turbo-btn" onclick="toggleTurbo()" title="Turbo">⚡</button>
-            <button class="circle-btn" id="minus-btn" onclick="adjustBet(-0.1)" title="Bet -">➖</button>
-            
-            <div class="spin-container">
-                <button class="spin-btn" id="spin-btn" onclick="triggerSpin()">
-                    <svg viewBox="0 0 24 24">
-                        <path d="M12 4V1L8 5l4 4V6c3.31 0 6 2.69 6 6 0 1.01-.25 1.97-.7 2.8l1.46 1.46C19.54 15.03 20 13.57 20 12c0-4.42-3.58-8-8-8zm0 14c-3.31 0-6-2.69-6-6 0-1.01.25-1.97.7-2.8L5.24 7.74C4.46 8.97 4 10.43 4 12c0 4.42 3.58 8 8 8v3l4-4-4-4v3z"/>
-                    </svg>
-                </button>
-            </div>
-
-            <button class="circle-btn" id="plus-btn" onclick="adjustBet(0.1)" title="Bet +">➕</button>
-            <button class="circle-btn" id="auto-btn" onclick="openAutoModal()" title="Auto">🔄</button>
-        </div>
-    </div>
-
-    <!-- 弹窗：购买免费旋转 -->
-    <div class="modal" id="buy-modal">
-        <div class="modal-content">
-            <div class="modal-title">🌟 MUA TÍNH NĂNG 🌟</div>
-            <div class="modal-body">
-                Bạn có muốn mua Tính Năng Vòng Quay Miễn Phí với giá <span style="color:#ffd700; font-weight:bold;">đ30.00</span> không?
-            </div>
-            <div class="modal-btns">
-                <button class="btn-modal btn-confirm" onclick="confirmBuyFeature()">XÁC NHẬN</button>
-                <button class="btn-modal btn-cancel" onclick="closeModal('buy-modal')">HỦY</button>
-            </div>
-        </div>
-    </div>
-
-    <!-- 弹窗：自动旋转 -->
-    <div class="modal" id="auto-modal">
-        <div class="modal-content">
-            <div class="modal-title">🔄 TỰ ĐỘNG QUAY</div>
-            <div class="modal-body">Chọn số lượng vòng quay tự động:</div>
-            <div class="modal-btns" style="flex-wrap: wrap;">
-                <button class="btn-modal btn-confirm" onclick="startAuto(10)">10 次</button>
-                <button class="btn-modal btn-confirm" onclick="startAuto(30)">30 次</button>
-                <button class="btn-modal btn-confirm" onclick="startAuto(50)">50 次</button>
-                <button class="btn-modal btn-confirm" onclick="startAuto(100)">100 次</button>
-            </div>
-            <button class="btn-modal btn-cancel" style="margin-top:12px; width:100%;" onclick="closeModal('auto-modal')">关闭</button>
-        </div>
-    </div>
-
-    <!-- 弹窗：图标与赔率详情 -->
-    <div class="modal" id="info-modal">
-        <div class="modal-content" style="max-height: 80vh; overflow-y: auto;">
-            <div class="modal-title">🎰 符号赔率与资产清单</div>
-            <div style="font-size: 11px; text-align: left; background: rgba(0,0,0,0.4); padding: 8px; border-radius: 6px; margin-bottom: 12px; border: 1px solid #4a2800;">
-                <span style="color:#ffd700; font-weight:bold;">[ assets/ ] 文件对照清单：</span><br>
-                • roof.png (3D飞檐瓦顶)<br>
-                • lion.png (舞狮头 80x)<br>
-                • frog.png (金蟾 50x) | koi.png (锦鲤 40x)<br>
-                • wild.png (百搭) | scatter.png (免费转 8)<br>
-                • hongbao.png (红包 30x) | drum.png (锣鼓 15x)<br>
-                • firecracker.png (鞭炮 15x)<br>
-                • A, K, Q, J, 10 (高标低赔符号)
-            </div>
-            <div class="modal-btns">
-                <button class="btn-modal btn-confirm" style="width:100%;" onclick="closeModal('info-modal')">OK 返回游戏</button>
-            </div>
-        </div>
-    </div>
-
-    <!-- 大奖与金币雨 -->
-    <div class="win-overlay" id="win-overlay">
-        <div class="win-title" id="win-tier">BIG WIN!</div>
-        <div class="win-amount" id="win-counter">đ0.00</div>
-    </div>
-    <canvas id="coin-canvas"></canvas>
+  <div id="controls">
+    <button id="betDown">−</button>
+    <div id="bet"></div>
+    <button id="betUp">+</button>
+    <button id="spin">旋转</button>
+    <button id="sim">模拟 20 万次</button>
+  </div>
+  <div id="stats"></div>
 </div>
 
 <script>
-    // 音频引擎
-    const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-    function playSound(type) {
-        if (audioCtx.state === 'suspended') audioCtx.resume();
-        const osc = audioCtx.createOscillator();
-        const gain = audioCtx.createGain();
-        osc.connect(gain);
-        gain.connect(audioCtx.destination);
-        if (type === 'spin') {
-            osc.type = 'sawtooth';
-            osc.frequency.setValueAtTime(120, audioCtx.currentTime);
-            osc.frequency.exponentialRampToValueAtTime(350, audioCtx.currentTime + 0.3);
-            gain.gain.setValueAtTime(0.15, audioCtx.currentTime);
-            gain.gain.linearRampToValueAtTime(0, audioCtx.currentTime + 0.3);
-            osc.start(); osc.stop(audioCtx.currentTime + 0.3);
-        } else if (type === 'stop') {
-            osc.type = 'triangle';
-            osc.frequency.setValueAtTime(180, audioCtx.currentTime);
-            osc.frequency.setValueAtTime(130, audioCtx.currentTime + 0.08);
-            gain.gain.setValueAtTime(0.2, audioCtx.currentTime);
-            gain.gain.linearRampToValueAtTime(0, audioCtx.currentTime + 0.12);
-            osc.start(); osc.stop(audioCtx.currentTime + 0.12);
-        } else if (type === 'win') {
-            osc.type = 'sine';
-            osc.frequency.setValueAtTime(523.25, audioCtx.currentTime); // C5
-            osc.frequency.setValueAtTime(659.25, audioCtx.currentTime + 0.1); // E5
-            osc.frequency.setValueAtTime(783.99, audioCtx.currentTime + 0.2); // G5
-            osc.frequency.setValueAtTime(1046.50, audioCtx.currentTime + 0.3); // C6
-            gain.gain.setValueAtTime(0.25, audioCtx.currentTime);
-            gain.gain.linearRampToValueAtTime(0, audioCtx.currentTime + 0.5);
-            osc.start(); osc.stop(audioCtx.currentTime + 0.5);
-        }
+// ============ 配置 ============
+const ROWS = 5, COLS = 5, MIN_CLUSTER = 5;
+const BET_LEVELS = [1, 2, 5, 10, 20, 50, 100];
+
+// ============ 原创图标（SVG） ============
+let uid = 0;
+function gem(c1, c2) {
+  const id = 'g' + (uid++);
+  return `<svg viewBox="0 0 64 64"><defs>
+    <radialGradient id="${id}" cx="35%" cy="30%" r="75%">
+      <stop offset="0" stop-color="${c1}"/><stop offset="1" stop-color="${c2}"/></radialGradient></defs>
+    <polygon points="32,6 54,24 46,56 18,56 10,24" fill="url(#${id})" stroke="#fff3c4" stroke-width="1.5" stroke-opacity=".6"/>
+    <path d="M10 24h44M32 6l-8 18 8 32 8-32z" fill="none" stroke="#fff" stroke-opacity=".35" stroke-width="1.2"/>
+    <polygon points="32,6 54,24 10,24" fill="#fff" opacity=".18"/></svg>`;
+}
+function ankh() {
+  return `<svg viewBox="0 0 64 64"><g fill="none" stroke="url(#ankhG)" stroke-width="6" stroke-linecap="round">
+    <defs><linearGradient id="ankhG" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#fff3c4"/><stop offset="1" stop-color="#b07a1c"/></linearGradient></defs>
+    <ellipse cx="32" cy="20" rx="11" ry="13"/><path d="M32 33v25M20 42h24"/></g></svg>`;
+}
+function lotus() {
+  return `<svg viewBox="0 0 64 64"><defs><linearGradient id="lotG" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="#4fe3d0"/><stop offset="1" stop-color="#1b7a70"/></linearGradient></defs>
+    <path d="M32 10 C38 24 38 38 32 52 C26 38 26 24 32 10Z" fill="url(#lotG)"/>
+    <path d="M32 26 C16 26 10 40 12 52 C24 50 30 42 32 36Z" fill="url(#lotG)" opacity=".9"/>
+    <path d="M32 26 C48 26 54 40 52 52 C40 50 34 42 32 36Z" fill="url(#lotG)" opacity=".9"/>
+    <path d="M6 54h52" stroke="#f0c35a" stroke-width="3" stroke-linecap="round"/></svg>`;
+}
+function pyramid() {
+  return `<svg viewBox="0 0 64 64"><defs><linearGradient id="pyG" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0" stop-color="#fff3c4"/><stop offset="1" stop-color="#b07a1c"/></linearGradient></defs>
+    <polygon points="32,8 58,54 6,54" fill="url(#pyG)"/>
+    <polygon points="32,8 44,54 32,54" fill="#000" opacity=".18"/>
+    <path d="M18 40h28M14 47h36" stroke="#3a2000" stroke-width="1.5" opacity=".4"/></svg>`;
+}
+function crescent() {
+  return `<svg viewBox="0 0 64 64"><defs><linearGradient id="crG" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0" stop-color="#fff3c4"/><stop offset="1" stop-color="#d9962b"/></linearGradient></defs>
+    <path d="M40 8 A24 24 0 1 0 56 44 A20 20 0 1 1 40 8Z" fill="url(#crG)"/>
+    <circle cx="44" cy="22" r="2.5" fill="#4fe3d0"/></svg>`;
+}
+function blade() {
+  return `<svg viewBox="0 0 64 64"><defs><linearGradient id="bladeG" x1="0" y1="0" x2="1" y2="0">
+    <stop offset="0" stop-color="#fff3c4"/><stop offset="1" stop-color="#b07a1c"/></linearGradient></defs>
+    <path d="M10 50 L40 14 Q56 8 54 24 L26 56 Z" fill="url(#bladeG)"/>
+    <path d="M18 46 L40 18" stroke="#fff" stroke-opacity=".5" stroke-width="2"/>
+    <rect x="6" y="46" width="10" height="10" rx="2" fill="#4fe3d0" transform="rotate(-45 11 51)"/></svg>`;
+}
+
+// 普通图标：w 权重，base 基础赔率
+const SYMBOLS = [
+  { svg: () => gem('#d7a6ff', '#5b2a92'), name: '紫晶', w: 14, base: 0.3 },
+  { svg: () => gem('#ff9a9a', '#8a1020'), name: '红玉', w: 14, base: 0.3 },
+  { svg: () => gem('#9dffb0', '#17663a'), name: '翠玉', w: 12, base: 0.4 },
+  { svg: lotus,                            name: '莲花', w: 10, base: 0.5 },
+  { svg: blade,                            name: '神刃', w: 10, base: 0.5 },
+  { svg: crescent,                         name: '月牙', w: 8,  base: 0.8 },
+  { svg: ankh,                             name: '生命符', w: 7, base: 1.0 },
+  { svg: pyramid,                          name: '金字塔', w: 6, base: 2.0 },
+];
+const MULT_CHANCE = 0.03;
+const MULT_VALUES = [{ v: 2, w: 60 }, { v: 3, w: 25 }, { v: 5, w: 10 }, { v: 10, w: 5 }];
+
+// ============ 状态 ============
+let balance = 1000, betIdx = 2, spinning = false, totalBet = 0, totalWin = 0;
+
+// ============ 工具 ============
+const $ = id => document.getElementById(id);
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+const bet = () => BET_LEVELS[betIdx];
+function pickWeighted(list) {
+  const total = list.reduce((s, x) => s + x.w, 0);
+  let r = Math.random() * total;
+  for (const x of list) if ((r -= x.w) < 0) return x;
+  return list[list.length - 1];
+}
+function newCell() {
+  if (Math.random() < MULT_CHANCE) return { t: 'm', v: pickWeighted(MULT_VALUES).v };
+  return { t: 's', i: SYMBOLS.indexOf(pickWeighted(SYMBOLS)) };
+}
+function freshGrid() {
+  return Array.from({ length: ROWS }, () => Array.from({ length: COLS }, newCell));
+}
+
+// ============ 找簇（上下左右相连） ============
+function findClusters(g) {
+  const seen = Array.from({ length: ROWS }, () => Array(COLS).fill(false));
+  const res = [];
+  for (let r = 0; r < ROWS; r++) for (let c = 0; c < COLS; c++) {
+    const cell = g[r][c];
+    if (!cell || cell.t !== 's' || seen[r][c]) continue;
+    const group = [], stack = [[r, c]];
+    seen[r][c] = true;
+    while (stack.length) {
+      const [y, x] = stack.pop();
+      group.push([y, x]);
+      for (const [dy, dx] of [[1,0],[-1,0],[0,1],[0,-1]]) {
+        const ny = y + dy, nx = x + dx;
+        if (ny < 0 || nx < 0 || ny >= ROWS || nx >= COLS || seen[ny][nx]) continue;
+        const n = g[ny][nx];
+        if (n && n.t === 's' && n.i === cell.i) { seen[ny][nx] = true; stack.push([ny, nx]); }
+      }
     }
+    if (group.length >= MIN_CLUSTER) res.push({ i: cell.i, cells: group });
+  }
+  return res;
+}
 
-    // 符号定义
-    const SYMBOLS = [
-        { id: 'lion', name: '舞狮头', file: 'assets/lion.png', color: '#ffcc00', text: '🦁' },
-        { id: 'frog', name: '金蟾', file: 'assets/frog.png', color: '#00ffcc', text: '🐸' },
-        { id: 'koi', name: '锦鲤', file: 'assets/koi.png', color: '#ff6600', text: '🐟' },
-        { id: 'wild', name: 'WILD', file: 'assets/wild.png', color: '#ffe600', text: '元宝' },
-        { id: 'scatter', name: 'SCATTER', file: 'assets/scatter.png', color: '#ff3366', text: '⑧' },
-        { id: 'hongbao', name: '红包', file: 'assets/hongbao.png', color: '#ff3333', text: '🧧' },
-        { id: 'drum', name: '锣鼓', file: 'assets/drum.png', color: '#ffaa00', text: '🥁' },
-        { id: 'firecracker', name: '鞭炮', file: 'assets/firecracker.png', color: '#ff4400', text: '🧨' },
-        { id: 'A', name: 'A', file: 'assets/A.png', color: '#e066ff', text: 'A' },
-        { id: 'K', name: 'K', file: 'assets/K.png', color: '#ff5555', text: 'K' },
-        { id: 'Q', name: 'Q', file: 'assets/Q.png', color: '#44aaff', text: 'Q' },
-        { id: 'J', name: 'J', file: 'assets/J.png', color: '#00d285', text: 'J' },
-        { id: '10', name: '10', file: 'assets/10.png', color: '#66ff66', text: '10' }
-    ];
-
-    let balance = 1000.00;
-    let currentBet = 0.40;
-    let isSpinning = false;
-    let isTurbo = false;
-    let autoSpinsLeft = 0;
-
-    // 初始化网格
-    function initGrid() {
-        // 顶部额外4格
-        const topRow = document.getElementById('top-row');
-        for (let i = 0; i < 4; i++) {
-            const sym = SYMBOLS[Math.floor(Math.random() * SYMBOLS.length)];
-            const cell = document.getElementById(`top-${i}`);
-            cell.innerHTML = createSymbolHTML(sym);
-        }
-
-        // 主轴
-        for (let col = 0; col < 6; col++) {
-            const strip = document.getElementById(`col-${col}`);
-            strip.innerHTML = '';
-            for (let row = 0; row < 5; row++) {
-                const sym = SYMBOLS[Math.floor(Math.random() * SYMBOLS.length)];
-                const isGold = (Math.random() < 0.15 && sym.id !== 'wild' && sym.id !== 'scatter');
-                const cell = document.createElement('div');
-                cell.className = `symbol-cell ${isGold ? 'gold-frame' : ''}`;
-                cell.innerHTML = createSymbolHTML(sym);
-                strip.appendChild(cell);
-            }
-        }
+// ============ 结算（含掉落连消） ============
+function resolveSpin(b) {
+  let g = freshGrid(), total = 0;
+  const steps = [];
+  for (let guard = 0; guard < 100; guard++) {
+    const clusters = findClusters(g);
+    if (!clusters.length) break;
+    let base = 0; const winCells = [];
+    for (const cl of clusters) {
+      base += SYMBOLS[cl.i].base * (cl.cells.length - MIN_CLUSTER + 1);
+      winCells.push(...cl.cells);
     }
-
-    function createSymbolHTML(sym) {
-        return `
-            <img src="${sym.file}" class="symbol-img" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" alt="${sym.name}">
-            <div style="display:none; flex-direction:column; align-items:center; justify-content:center; width:100%; height:100%; font-weight:bold; color:${sym.color}; text-shadow:0 1px 3px #000;">
-                <span style="font-size:24px;">${sym.text}</span>
-                <span style="font-size:10px; opacity:0.8;">${sym.name}</span>
-            </div>
-        `;
+    let mult = 0;
+    for (const row of g) for (const c of row) if (c && c.t === 'm') mult += c.v;
+    mult = mult || 1;
+    const stepWin = b * base * mult;
+    total += stepWin;
+    steps.push({ grid: g.map(r => r.map(c => (c ? { ...c } : null))), winCells, mult, stepWin });
+    for (const [y, x] of winCells) g[y][x] = null;
+    for (let y = 0; y < ROWS; y++) for (let x = 0; x < COLS; x++)
+      if (g[y][x] && g[y][x].t === 'm') g[y][x] = null;
+    for (let x = 0; x < COLS; x++) {
+      const col = [];
+      for (let y = ROWS - 1; y >= 0; y--) if (g[y][x]) col.push(g[y][x]);
+      for (let y = ROWS - 1; y >= 0; y--) g[y][x] = col[ROWS - 1 - y] ?? newCell();
     }
+  }
+  return { win: total, steps, finalGrid: g };
+}
 
-    // 旋转洗牌与轮播动效
-    async function triggerSpin() {
-        if (isSpinning) return;
-        if (balance < currentBet) {
-            alert('余额不足！');
-            return;
-        }
+// ============ 渲染 ============
+function render(grid, winCells = [], removing = false) {
+  const winSet = new Set(winCells.map(([y, x]) => y + ',' + x));
+  let html = '';
+  for (let y = 0; y < ROWS; y++) for (let x = 0; x < COLS; x++) {
+    const c = grid[y][x];
+    let cls = 'cell', inner = '';
+    if (c && c.t === 's') inner = SYMBOLS[c.i].svg();
+    if (c && c.t === 'm') { cls += ' mult'; inner = 'x' + c.v; }
+    if (winSet.has(y + ',' + x)) cls += removing ? ' gone' : ' win';
+    html += `<div class="${cls}">${inner}</div>`;
+  }
+  $('board').innerHTML = html;
+}
 
-        isSpinning = true;
-        balance -= currentBet;
-        document.getElementById('balance-display').innerText = `đ${balance.toFixed(2)}`;
-        document.getElementById('win-display').innerText = `đ0.00`;
-        document.getElementById('spin-btn').classList.add('spinning');
-        document.getElementById('banner-text').innerText = 'DANG QUAY...';
+function updateInfo() {
+  $('balance').textContent = balance.toFixed(2);
+  $('bet').textContent = '押注 ' + bet();
+  $('rtp').textContent = totalBet ? (totalWin / totalBet * 100).toFixed(1) + '%' : '-';
+  $('betDown').disabled = betIdx === 0 || spinning;
+  $('betUp').disabled = betIdx === BET_LEVELS.length - 1 || spinning;
+  $('spin').disabled = spinning;
+  $('sim').disabled = spinning;
+}
+function msg(t) { $('msg').textContent = t; }
 
-        playSound('spin');
+// ============ 旋转动画 ============
+async function spin() {
+  if (spinning) return;
+  const b = bet();
+  if (balance < b) { msg('余额不足，请降低押注'); return; }
+  spinning = true; updateInfo();
+  balance -= b; totalBet += b;
+  $('lastWin').textContent = '0.00';
+  msg('旋转中…');
+  const result = resolveSpin(b);
+  render(result.steps.length ? result.steps[0].grid : result.finalGrid);
+  await sleep(400);
+  for (let k = 0; k < result.steps.length; k++) {
+    const st = result.steps[k];
+    render(st.grid, st.winCells);
+    msg(`中奖 ${st.stepWin.toFixed(2)}` + (st.mult > 1 ? `（倍数 x${st.mult}）` : ''));
+    await sleep(900);
+    render(st.grid, st.winCells, true);
+    await sleep(300);
+    render(k + 1 < result.steps.length ? result.steps[k + 1].grid : result.finalGrid);
+    await sleep(300);
+  }
+  balance += result.win; totalWin += result.win;
+  $('lastWin').textContent = result.win.toFixed(2);
+  msg(result.win > 0 ? `本局共赢 ${result.win.toFixed(2)}！` : '未中奖，再来一次');
+  spinning = false; updateInfo();
+}
 
-        // 随机路数变幻
-        document.getElementById('ways-count').innerText = Math.floor(Math.random() * 30000 + 2025);
+// ============ 批量模拟 RTP ============
+function simulate(n = 200000) {
+  let hits = 0, maxWin = 0, tw = 0;
+  for (let k = 0; k < n; k++) {
+    const r = resolveSpin(1);
+    tw += r.win;
+    if (r.win > 0) hits++;
+    if (r.win > maxWin) maxWin = r.win;
+  }
+  return { rtp: (tw / n * 100).toFixed(2) + '%', hit: (hits / n * 100).toFixed(2) + '%', maxWin: maxWin.toFixed(2) + ' 倍' };
+}
 
-        const duration = isTurbo ? 600 : 1200;
+// ============ 事件 ============
+$('spin').onclick = spin;
+$('betUp').onclick = () => { if (betIdx < BET_LEVELS.length - 1) betIdx++; updateInfo(); };
+$('betDown').onclick = () => { if (betIdx > 0) betIdx--; updateInfo(); };
+$('sim').onclick = () => {
+  msg('模拟中…（约 1 秒）');
+  setTimeout(() => {
+    const s = simulate();
+    $('stats').textContent = `模拟 20 万次（每次押注 1）｜RTP ${s.rtp}｜命中率 ${s.hit}｜最大单局 ${s.maxWin}`;
+    msg('模拟完成');
+  }, 50);
+};
+document.addEventListener('keydown', e => { if (e.code === 'Space') { e.preventDefault(); spin(); } });
 
-        // 1. 顶部额外4格走马灯横向轮播
-        let topCells = [0, 1, 2, 3];
-        let carouselInterval = setInterval(() => {
-            topCells.forEach(i => {
-                const cell = document.getElementById(`top-${i}`);
-                const sym = SYMBOLS[Math.floor(Math.random() * SYMBOLS.length)];
-                cell.innerHTML = createSymbolHTML(sym);
-            });
-        }, 60);
-
-        // 2. 主6列垂直洗牌循环
-        const reelIntervals = [];
-        for (let col = 0; col < 6; col++) {
-            const strip = document.getElementById(`col-${col}`);
-            const intv = setInterval(() => {
-                strip.querySelectorAll('.symbol-cell').forEach(cell => {
-                    const sym = SYMBOLS[Math.floor(Math.random() * SYMBOLS.length)];
-                    cell.innerHTML = createSymbolHTML(sym);
-                    cell.className = `symbol-cell ${Math.random() < 0.15 ? 'gold-frame' : ''}`;
-                });
-            }, 50);
-            reelIntervals.push(intv);
-        }
-
-        // 3. 逐列停靠 (Staggered Lock-in with Overshoot Bounce)
-        setTimeout(() => {
-            clearInterval(carouselInterval);
-            playSound('stop');
-        }, duration - 100);
-
-        for (let col = 0; col < 6; col++) {
-            await new Promise(r => setTimeout(r, isTurbo ? 50 : 150));
-            clearInterval(reelIntervals[col]);
-            playSound('stop');
-            
-            // 停靠时给一个微小的 bounce 回弹动效
-            const strip = document.getElementById(`col-${col}`);
-            strip.style.transform = 'translateY(10px)';
-            setTimeout(() => { strip.style.transform = 'translateY(0)'; }, 80);
-        }
-
-        // 结束结算
-        isSpinning = false;
-        document.getElementById('spin-btn').classList.remove('spinning');
-        checkWins();
-
-        if (autoSpinsLeft > 0) {
-            autoSpinsLeft--;
-            setTimeout(triggerSpin, 1000);
-        }
-    }
-
-    // 结算中奖
-    function checkWins() {
-        const winChance = Math.random();
-        if (winChance < 0.45) {
-            const winVal = (currentBet * (Math.random() * 3 + 0.5)).toFixed(2);
-            balance += parseFloat(winVal);
-            document.getElementById('balance-display').innerText = `đ${balance.toFixed(2)}`;
-            document.getElementById('win-display').innerText = `đ${winVal}`;
-            document.getElementById('banner-text').innerText = `THẮNG đ${winVal}!`;
-            playSound('win');
-
-            // 触发连线高光
-            const randomReel = Math.floor(Math.random() * 6);
-            const strip = document.getElementById(`col-${randomReel}`);
-            const cells = strip.querySelectorAll('.symbol-cell');
-            cells.forEach(c => c.classList.add('winning-pulse'));
-            setTimeout(() => {
-                cells.forEach(c => c.classList.remove('winning-pulse'));
-            }, 1200);
-
-            if (parseFloat(winVal) > currentBet * 2.5) {
-                showBigWin(winVal);
-            }
-        } else {
-            document.getElementById('banner-text').innerText = 'CÔNG QUAY MIỄN PHÍ VỚI THỬ VẬN';
-        }
-    }
-
-    // 爆奖特效
-    function showBigWin(amount) {
-        const overlay = document.getElementById('win-overlay');
-        const counter = document.getElementById('win-counter');
-        const canvas = document.getElementById('coin-canvas');
-
-        overlay.style.display = 'flex';
-        canvas.style.display = 'block';
-        counter.innerText = `đ0.00`;
-
-        let current = 0;
-        const target = parseFloat(amount);
-        const step = target / 30;
-        const countIntv = setInterval(() => {
-            current += step;
-            if (current >= target) {
-                current = target;
-                clearInterval(countIntv);
-            }
-            counter.innerText = `đ${current.toFixed(2)}`;
-        }, 30);
-
-        startCoins();
-
-        setTimeout(() => {
-            overlay.style.display = 'none';
-            canvas.style.display = 'none';
-        }, 2500);
-    }
-
-    // Canvas 金币喷泉
-    let coinAnimationId;
-    function startCoins() {
-        const canvas = document.getElementById('coin-canvas');
-        const ctx = canvas.getContext('2d');
-        canvas.width = canvas.parentElement.clientWidth;
-        canvas.height = canvas.parentElement.clientHeight;
-
-        const coins = [];
-        for (let i = 0; i < 60; i++) {
-            coins.push({
-                x: canvas.width / 2,
-                y: canvas.height * 0.7,
-                vx: (Math.random() - 0.5) * 12,
-                vy: -Math.random() * 15 - 5,
-                r: Math.random() * 6 + 5,
-                color: '#ffd700',
-                g: 0.5
-            });
-        }
-
-        function update() {
-            ctx.clearRect(0, 0, canvas.width, canvas.height);
-            coins.forEach(c => {
-                c.x += c.vx;
-                c.y += c.vy;
-                c.vy += c.g;
-                ctx.beginPath();
-                ctx.arc(c.x, c.y, c.r, 0, Math.PI * 2);
-                ctx.fillStyle = c.color;
-                ctx.shadowColor = '#ffcc00';
-                ctx.shadowBlur = 5;
-                ctx.fill();
-            });
-            coinAnimationId = requestAnimationFrame(update);
-        }
-        update();
-        setTimeout(() => cancelAnimationFrame(coinAnimationId), 2500);
-    }
-
-    // UI 弹窗辅助
-    function openBuyModal() { document.getElementById('buy-modal').style.display = 'flex'; }
-    function openAutoModal() { document.getElementById('auto-modal').style.display = 'flex'; }
-    function toggleInfoModal() {
-        const m = document.getElementById('info-modal');
-        m.style.display = m.style.display === 'flex' ? 'none' : 'flex';
-    }
-    function closeModal(id) { document.getElementById(id).style.display = 'none'; }
-
-    function confirmBuyFeature() {
-        closeModal('buy-modal');
-        if (balance < 30.00) {
-            alert('余额不足以购买免费旋转！');
-            return;
-        }
-        balance -= 30.00;
-        document.getElementById('balance-display').innerText = `đ${balance.toFixed(2)}`;
-        showBigWin(15.80);
-    }
-
-    function startAuto(count) {
-        autoSpinsLeft = count;
-        closeModal('auto-modal');
-        triggerSpin();
-    }
-
-    function toggleTurbo() {
-        isTurbo = !isTurbo;
-        document.getElementById('turbo-btn').classList.toggle('active', isTurbo);
-    }
-
-    function adjustBet(delta) {
-        currentBet = Math.max(0.10, Math.min(10.00, parseFloat((currentBet + delta).toFixed(2))));
-        document.querySelector('.stat-box:nth-child(1) .val').innerText = `đ${currentBet.toFixed(2)}`;
-    }
-
-    // 时钟
-    setInterval(() => {
-        const d = new Date();
-        document.getElementById('clock').innerText = `${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`;
-    }, 1000);
-
-    initGrid();
+render(freshGrid());
+updateInfo();
 </script>
 </body>
 </html>
